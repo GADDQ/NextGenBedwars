@@ -201,9 +201,9 @@ public final class GameInstanceImpl implements GameInstance {
     @Override public UUID getWorldUUID() { return worldUUID; }
     @Override public Component getDisplayName() { return game.displayName; }
     @Override public Game getGame() { return game; }
-
     @Override public World getWorld() { return world; }
     @Override public boolean isEditMode() { return isEditMode; }
+    @Override public boolean isReady() { return isReady; }
     @Override public UUID getUUID() { return game.uuid; }
 
     @Override

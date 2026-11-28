@@ -13,6 +13,7 @@ public interface GameInstance {
     Game getGame();
     World getWorld();
     boolean isEditMode();
+    boolean isReady();
     void saveGame();
     UUID getUUID();
 

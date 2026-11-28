@@ -47,7 +47,7 @@ public final class GamePlayerChangedListener implements Listener { // TODO: dete
                         stateManager.setState(GameState.STARTING);
 
                         GlobalTicker.set(uuid, new TickerTask() { // TODO: wait tick can changed in config
-                            int leftTick = 1200; // TODO: shorter for debug
+                            int leftTick = 100; // TODO: FIXME!!! shorter for debug
                             int second;
 
                             @Override
