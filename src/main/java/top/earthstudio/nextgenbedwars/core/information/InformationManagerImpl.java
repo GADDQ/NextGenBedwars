@@ -11,8 +11,10 @@ import org.bukkit.scoreboard.Scoreboard;
 
 import top.earthstudio.nextgenbedwars.api.BedwarsAPI;
 import top.earthstudio.nextgenbedwars.api.game.GameInstance;
+import top.earthstudio.nextgenbedwars.api.game.GameState;
 import top.earthstudio.nextgenbedwars.api.information.InformationManager;
 import top.earthstudio.nextgenbedwars.api.placeholder.PlaceholderManager;
+import top.earthstudio.nextgenbedwars.api.statement.StateManager;
 import top.earthstudio.nextgenbedwars.core.information.config.*;
 import top.earthstudio.nextgenbedwars.core.information.listener.InformationPlayerChangedListener;
 
@@ -24,6 +26,7 @@ public class InformationManagerImpl implements InformationManager {
 
     private GameInstance gameInstance;
     private PlaceholderManager placeholderManager;
+    private StateManager stateManager;
 
     private InformationPlayerChangedListener informationPlayerChangedListener;
 
@@ -54,6 +57,7 @@ public class InformationManagerImpl implements InformationManager {
 
     @Override
     public void onReady() {
+        this.stateManager = gameInstance.get(StateManager.class);
         this.placeholderManager = gameInstance.get(PlaceholderManager.class);
         animationInformationConfig = new AnimationInformationConfig(gameInstance);
         animationInformationConfig.load();
@@ -91,14 +95,16 @@ public class InformationManagerImpl implements InformationManager {
                 pair.left((pair.leftInt() + 1) % pair.right().size())
         );
 
-        switch (gameInstance.getGameState()) {
+        GameState gameState = stateManager.getState();
+
+        switch (gameState) {
             case WAITING:
             case STARTING:
             case PLAYING:
             case ENDING:
-                InformationRender.renderSidebar(scoreboards, sideBarConfig.load(), placeholderManager, gameInstance.getGameState());
-                InformationRender.renderTab(scoreboards, tabHeaderConfig.load(), tabFooterConfig.load(), placeholderManager, gameInstance.getGameState());
-                InformationRender.renderPlayerName(scoreboards, playerNamePrefixConfig.load(), playerNameSuffixConfig.load(), playerNameUnderConfig.load(), placeholderManager, gameInstance.getGameState());
+                InformationRender.renderSidebar(scoreboards, sideBarConfig.load(), placeholderManager, gameState);
+                InformationRender.renderTab(scoreboards, tabHeaderConfig.load(), tabFooterConfig.load(), placeholderManager, gameState);
+                InformationRender.renderPlayerName(scoreboards, playerNamePrefixConfig.load(), playerNameSuffixConfig.load(), playerNameUnderConfig.load(), placeholderManager, gameState);
             default:
                 break;
         }

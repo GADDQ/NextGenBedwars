@@ -17,7 +17,7 @@ import org.bukkit.util.Vector;
 
 import top.earthstudio.nextgenbedwars.api.game.GameInstance;
 import top.earthstudio.nextgenbedwars.api.game.GameState;
-import top.earthstudio.nextgenbedwars.api.game.event.BedwarsGameStateChangedEvent;
+import top.earthstudio.nextgenbedwars.api.statement.StateManager;
 import top.earthstudio.nextgenbedwars.api.team.TeamManager;
 import top.earthstudio.nextgenbedwars.api.util.ticker.GlobalTicker;
 import top.earthstudio.nextgenbedwars.api.util.ticker.TickerTask;
@@ -27,10 +27,13 @@ import java.util.UUID;
 // TODO: this might need be moved to proxy connector later
 public final class GamePlayerChangedListener implements Listener { // TODO: detect connect instead of change world due to plugin is planned to support proxy only
     private final GameInstance gameInstance;
+    private final StateManager stateManager;
+
     private final UUID uuid = UUID.randomUUID();
 
-    public GamePlayerChangedListener(GameInstance gameInstance) {
+    public GamePlayerChangedListener(GameInstance gameInstance, StateManager stateManager) {
         this.gameInstance = gameInstance;
+        this.stateManager = stateManager;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -38,14 +41,13 @@ public final class GamePlayerChangedListener implements Listener { // TODO: dete
         Player eventPlayer = event.getPlayer();
 
         if (eventPlayer.getWorld() == gameInstance.getWorld()) { // JOIN
-            switch (gameInstance.getGameState()) { // TODO: FIXME: remove when shutdown
+            switch (stateManager.getState()) { // TODO: FIXME: remove when shutdown
                 case WAITING:
                     if (eventPlayer.getWorld().getPlayerCount() >= gameInstance.getGame().minPlayers) {
-                        gameInstance.setGameState(GameState.STARTING);
-                        Bukkit.getPluginManager().callEvent(new BedwarsGameStateChangedEvent(gameInstance, GameState.STARTING));
+                        stateManager.setState(GameState.STARTING);
 
                         GlobalTicker.set(uuid, new TickerTask() { // TODO: wait tick can changed in config
-                            int leftTick = 1200;
+                            int leftTick = 1200; // TODO: shorter for debug
                             int second;
 
                             @Override
@@ -97,8 +99,7 @@ public final class GamePlayerChangedListener implements Listener { // TODO: dete
                                         });
                                     });
 
-                                    gameInstance.setGameState(GameState.PLAYING);
-                                    Bukkit.getPluginManager().callEvent(new BedwarsGameStateChangedEvent(gameInstance, GameState.PLAYING));
+                                    stateManager.setState(GameState.PLAYING);
                                     gameInstance.getWorld().getPlayers().forEach(player1 -> player1.showTitle(Title.title( // TODO: isShowStartTitle
                                             Component.text("游戏开始").color(NamedTextColor.GREEN),
                                             Component.text("保护你的床！").color(NamedTextColor.RED),
@@ -136,13 +137,13 @@ public final class GamePlayerChangedListener implements Listener { // TODO: dete
         }
 
         if (event.getFrom() == gameInstance.getWorld()) { // LEAVE
-            switch (gameInstance.getGameState()) {
+            switch (stateManager.getState()) {
                 case WAITING:
                     break;
                 case STARTING:
                     if (event.getFrom().getPlayerCount() < gameInstance.getGame().minPlayers) {
-                        gameInstance.setGameState(GameState.WAITING);
-                        Bukkit.getPluginManager().callEvent(new BedwarsGameStateChangedEvent(gameInstance, GameState.WAITING));
+                        stateManager.setState(GameState.WAITING);
+
                         gameInstance.getWorld().getPlayers().forEach(player1 -> player1.showTitle(Title.title(
                                 Component.text("启动已暂停").color(NamedTextColor.RED),
                                 Component.text("玩家数量不足")

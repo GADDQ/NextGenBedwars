@@ -19,6 +19,7 @@ import top.earthstudio.nextgenbedwars.api.shop.ShopManager;
 import top.earthstudio.nextgenbedwars.api.shop.item.ItemShopManager;
 import top.earthstudio.nextgenbedwars.api.shop.showmodifier.ShopShowModifier;
 import top.earthstudio.nextgenbedwars.api.spawner.SpawnerManager;
+import top.earthstudio.nextgenbedwars.api.statement.StateManager;
 import top.earthstudio.nextgenbedwars.api.team.TeamManager;
 import top.earthstudio.nextgenbedwars.api.util.ticker.GlobalTicker;
 import top.earthstudio.nextgenbedwars.api.util.ticker.TickerTask;
@@ -34,6 +35,7 @@ import top.earthstudio.nextgenbedwars.core.shop.ShopManagerImpl;
 import top.earthstudio.nextgenbedwars.core.shop.item.ItemShopManagerImpl;
 import top.earthstudio.nextgenbedwars.core.shop.modifier.ShopShowModifierImpl;
 import top.earthstudio.nextgenbedwars.core.spawner.SpawnerManagerImpl;
+import top.earthstudio.nextgenbedwars.core.statement.StateManagerImpl;
 import top.earthstudio.nextgenbedwars.core.team.TeamManagerImpl;
 import top.earthstudio.nextgenbedwars.core.world.WorldProtectorImpl;
 
@@ -52,6 +54,7 @@ public class GameManager {
         gameInstances = new Object2ObjectOpenHashMap<>();
         SUB_SYSTEM_TEMPLATES = new Object2ObjectOpenHashMap<>();
 
+        registerSubSystem(StateManager.class, StateManagerImpl::new);
         registerSubSystem(SpawnerManager.class, SpawnerManagerImpl::new);
         registerSubSystem(WorldProtector.class, WorldProtectorImpl::new);
         registerSubSystem(TeamManager.class, TeamManagerImpl::new);

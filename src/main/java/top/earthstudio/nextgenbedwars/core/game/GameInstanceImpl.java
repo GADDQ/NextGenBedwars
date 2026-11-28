@@ -13,7 +13,7 @@ import org.joml.Vector3i;
 
 import top.earthstudio.nextgenbedwars.api.BedwarsAPI;
 import top.earthstudio.nextgenbedwars.api.game.*;
-import top.earthstudio.nextgenbedwars.api.game.event.BedwarsGameStateChangedEvent;
+import top.earthstudio.nextgenbedwars.api.statement.StateManager;
 import top.earthstudio.nextgenbedwars.api.util.GameFolder;
 import top.earthstudio.nextgenbedwars.api.world.WorldProtector;
 
@@ -26,12 +26,12 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class GameInstanceImpl implements GameInstance {
-    public GameState gameState;
-
     private Game game;
     private UUID worldUUID;
     private World world;
     private Map<Class<? extends IGameSubSystem>, IGameSubSystem> subSystems;
+
+    private StateManager stateManager;
 
     private GameConfig gameConfig;
     private boolean isShutdown = false;
@@ -75,10 +75,7 @@ public final class GameInstanceImpl implements GameInstance {
 
             buildSubSystems(subSystemTemplates);
 
-            if (isEditMode) {
-                gameState = GameState.EDITING;
-                Bukkit.getPluginManager().callEvent(new BedwarsGameStateChangedEvent(this, GameState.EDITING));
-            } else {
+            if (!isEditMode) {
                 WorldManager.forceLoadRegions(worldUUID, this.game.region);
 
                 WorldProtector worldProtector = get(WorldProtector.class);
@@ -96,16 +93,15 @@ public final class GameInstanceImpl implements GameInstance {
     private void setReady() {
         if (isShutdown) return;
 
-        gameState = GameState.WAITING;
-        Bukkit.getPluginManager().callEvent(new BedwarsGameStateChangedEvent(this, GameState.WAITING));
+        stateManager = get(StateManager.class);
 
-        gamePlayerChangedListener = new GamePlayerChangedListener(this);
+        gamePlayerChangedListener = new GamePlayerChangedListener(this, stateManager);
         gameCraftingListener = new GameCraftingListener(this);
         gameAdvancementListener = new GameAdvancementListener(this);
         gameLivingEntityDeadListener = new GameLivingEntityDeadListener(this);
-        gameOverListener = new GameOverListener(this);
+        gameOverListener = new GameOverListener(this, stateManager);
         gamePlayerBreakBlockListener = new GamePlayerBreakBlockListener(this);
-        gameNonPlayingActionListener = new GameNonPlayingActionListener(this);
+        gameNonPlayingActionListener = new GameNonPlayingActionListener(this, stateManager);
         gamePotionListener = new GamePotionListener(this);
         gameI18nListener = new GameI18nListener(this);
 
@@ -136,7 +132,7 @@ public final class GameInstanceImpl implements GameInstance {
 
     public void update() {
         if (!isReady || isShutdown) return;
-        if (gameState != GameState.PLAYING) {
+        if (get(StateManager.class).getState() != GameState.PLAYING) {
             subSystems.values().forEach(IGameSubSystem::forceUpdate);
             return;
         }
@@ -146,7 +142,8 @@ public final class GameInstanceImpl implements GameInstance {
 
     public void shutdown() {
         isShutdown = true;
-        gameState = null;
+
+        stateManager = null;
 
         if (!isEditMode) {
             gamePlayerChangedListener.shutdown();
@@ -204,15 +201,13 @@ public final class GameInstanceImpl implements GameInstance {
     @Override public UUID getWorldUUID() { return worldUUID; }
     @Override public Component getDisplayName() { return game.displayName; }
     @Override public Game getGame() { return game; }
-    @Override public void setGameState(GameState gameState) { this.gameState = gameState; }
-    @Override public GameState getGameState() { return gameState; }
 
     @Override public World getWorld() { return world; }
     @Override public boolean isEditMode() { return isEditMode; }
     @Override public UUID getUUID() { return game.uuid; }
 
     @Override
-    public <M extends IGameSubSystem> M get(Class<M> type) {
+    public <T extends IGameSubSystem> T get(Class<T> type) {
         IGameSubSystem system = subSystems.get(type);
         if (system == null) {
             throw new IllegalStateException("SubSystem not registered for type: " + type.getName());
@@ -229,7 +224,7 @@ public final class GameInstanceImpl implements GameInstance {
     }
 
     @Override
-    public <M extends IGameSubSystem> void eject(Class<M> type) {
+    public <T extends IGameSubSystem> void eject(Class<T> type) {
         subSystems.remove(type).shutdown();
     }
 

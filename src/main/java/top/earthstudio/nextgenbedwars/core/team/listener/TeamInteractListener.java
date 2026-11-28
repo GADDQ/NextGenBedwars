@@ -20,6 +20,7 @@ import org.bukkit.inventory.EquipmentSlot;
 
 import top.earthstudio.nextgenbedwars.api.game.GameInstance;
 import top.earthstudio.nextgenbedwars.api.game.GameState;
+import top.earthstudio.nextgenbedwars.api.statement.StateManager;
 import top.earthstudio.nextgenbedwars.api.team.Team;
 import top.earthstudio.nextgenbedwars.api.team.TeamManager;
 import top.earthstudio.nextgenbedwars.api.team.event.BedwarsBedBrokenEvent;
@@ -40,7 +41,7 @@ public final class TeamInteractListener implements Listener {
     public void onPlayerFight(EntityDamageByEntityEvent event) { // TODO: config to enable / disable
         if (event.getEntity().getWorld() != gameInstance.getWorld()) return;
 
-        if (gameInstance.getGameState() != GameState.PLAYING) {
+        if (gameInstance.get(StateManager.class).getState() != GameState.PLAYING) {
             event.setCancelled(true);
             return;
         }
@@ -82,7 +83,7 @@ public final class TeamInteractListener implements Listener {
     public void onBlockBreak(BlockBreakEvent event) {
         if (event.getBlock().getWorld() != gameInstance.getWorld()) return;
 
-        if (gameInstance.getGameState() != GameState.PLAYING) { // TODO: FIXME!!! THIS NEED MOVE TO ANOTHER LISTENER AND PREVENT BLOCK PLACE!
+        if (gameInstance.get(StateManager.class).getState() != GameState.PLAYING) { // TODO: FIXME!!! THIS NEED MOVE TO ANOTHER LISTENER AND PREVENT BLOCK PLACE!
             event.setCancelled(true);
             return;
         }

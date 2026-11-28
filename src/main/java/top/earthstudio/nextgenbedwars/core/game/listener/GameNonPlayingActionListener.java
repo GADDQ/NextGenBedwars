@@ -9,12 +9,15 @@ import org.bukkit.event.entity.EntityDamageEvent;
 
 import top.earthstudio.nextgenbedwars.api.game.GameInstance;
 import top.earthstudio.nextgenbedwars.api.game.GameState;
+import top.earthstudio.nextgenbedwars.api.statement.StateManager;
 
 public final class GameNonPlayingActionListener implements Listener {
     private final GameInstance gameInstance;
+    private final StateManager stateManager;
 
-    public GameNonPlayingActionListener(GameInstance gameInstance) {
+    public GameNonPlayingActionListener(GameInstance gameInstance, StateManager stateManager) {
         this.gameInstance = gameInstance;
+        this.stateManager = stateManager;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -25,7 +28,7 @@ public final class GameNonPlayingActionListener implements Listener {
         if (event.getEntityType() != EntityType.PLAYER)
             return;
 
-        if (gameInstance.getGameState() == GameState.PLAYING)
+        if (stateManager.getState() == GameState.PLAYING)
             return;
 
         Player player = (Player) event.getEntity();

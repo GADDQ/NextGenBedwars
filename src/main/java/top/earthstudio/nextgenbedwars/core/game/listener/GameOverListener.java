@@ -13,7 +13,7 @@ import org.bukkit.event.Listener;
 import top.earthstudio.nextgenbedwars.api.game.GameInstance;
 import top.earthstudio.nextgenbedwars.api.game.GameState;
 import top.earthstudio.nextgenbedwars.api.game.event.BedwarsGameOverEvent;
-import top.earthstudio.nextgenbedwars.api.game.event.BedwarsGameStateChangedEvent;
+import top.earthstudio.nextgenbedwars.api.statement.StateManager;
 import top.earthstudio.nextgenbedwars.api.team.Team;
 import top.earthstudio.nextgenbedwars.api.team.TeamManager;
 import top.earthstudio.nextgenbedwars.api.respawn.event.BedwarsPlayerDeadEvent;
@@ -26,10 +26,12 @@ import java.time.Duration;
 import java.util.UUID;
 
 public final class GameOverListener implements Listener {
-    public final GameInstance gameInstance;
+    private final GameInstance gameInstance;
+    private final StateManager stateManager;
 
-    public GameOverListener(GameInstance gameInstance) {
+    public GameOverListener(GameInstance gameInstance, StateManager stateManager) {
         this.gameInstance = gameInstance;
+        this.stateManager = stateManager;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -37,7 +39,7 @@ public final class GameOverListener implements Listener {
         if (event.gameInstance != gameInstance)
             return;
 
-        if (gameInstance.getGameState() != GameState.PLAYING)
+        if (stateManager.getState() != GameState.PLAYING)
             return;
 
         if (gameInstance.get(TeamManager.class).get(event.player).isBedAlive)
@@ -64,8 +66,7 @@ public final class GameOverListener implements Listener {
         if (eliminatedTeamCount < teamManager.getAll().size() - 1)
             return;
 
-        gameInstance.setGameState(GameState.ENDING);
-        Bukkit.getPluginManager().callEvent(new BedwarsGameStateChangedEvent(gameInstance, GameState.ENDING));
+        stateManager.setState(GameState.ENDING);
         Bukkit.getPluginManager().callEvent(new BedwarsGameOverEvent(gameInstance, winningTeam));
     }
 

@@ -19,6 +19,7 @@ import org.bukkit.entity.Player;
 
 import top.earthstudio.nextgenbedwars.api.game.GameInstance;
 import top.earthstudio.nextgenbedwars.api.game.GameState;
+import top.earthstudio.nextgenbedwars.api.statement.StateManager;
 import top.earthstudio.nextgenbedwars.core.game.GameManager;
 
 import java.util.List;
@@ -45,7 +46,8 @@ public final class CommonCommand {
         String remaining = builder.getRemaining().toLowerCase();
 
         for (GameInstance instance : GameManager.getRunningInstances()) {
-            if (instance.getGameState() != GameState.WAITING && instance.getGameState() != GameState.STARTING) {
+            GameState gameState = instance.get(StateManager.class).getState();
+            if (gameState != GameState.WAITING && gameState != GameState.STARTING) {
                 continue;
             }
 
@@ -79,7 +81,7 @@ public final class CommonCommand {
             List<GameInstance> matches = GameManager.getInstancesByName(query);
             if (matches != null && !matches.isEmpty()) {
                 target = matches.stream()
-                        .filter(i -> !i.isEditMode() && (i.getGameState() == GameState.WAITING || i.getGameState() == GameState.STARTING))
+                        .filter(gameInstance -> !gameInstance.isEditMode() && (gameInstance.get(StateManager.class).getState() == GameState.WAITING || gameInstance.get(StateManager.class).getState() == GameState.STARTING))
                         .filter(i -> i.getWorld().getPlayerCount() < i.getGame().maxPlayers)
                         .findFirst()
                         .orElse(matches.getFirst());
@@ -91,7 +93,7 @@ public final class CommonCommand {
             return 0;
         }
 
-        if (target.getGameState() == GameState.PLAYING || target.getGameState() == GameState.ENDING) {
+        if (target.get(StateManager.class).getState() == GameState.PLAYING || target.get(StateManager.class).getState() == GameState.ENDING) {
             player.sendMessage(Component.text("该房间游戏已经开始或正在结算中，无法加入！").color(NamedTextColor.RED));
             return 0;
         }
