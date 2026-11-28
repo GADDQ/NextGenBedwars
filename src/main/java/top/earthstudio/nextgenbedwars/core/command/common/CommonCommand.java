@@ -47,7 +47,8 @@ public final class CommonCommand {
 
         for (GameInstance instance : GameManager.getRunningInstances()) {
             if (!instance.isReady())
-                return builder.buildFuture();
+                continue;
+
             GameState gameState = instance.get(StateManager.class).getState();
             if (gameState != GameState.WAITING && gameState != GameState.STARTING) {
                 continue;
